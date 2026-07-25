@@ -1,0 +1,68 @@
+{% extends 'music/base.html' %} {% block content %}
+<div class="discussion-shell discussion-paper discussion-thread-paper">
+  <section class="discussion-thread-masthead">
+    <h1>{{ thread.title }}</h1>
+    <div class="thread-byline">
+      <span>Автор: {{ thread.author.username }}</span>
+      <span>{{ thread.created_at|date:'d.m.Y H:i' }}</span>
+      <span>{{ thread.comments.count }} відпов.</span>
+    </div>
+  </section>
+
+  <section class="discussion-grid discussion-thread-grid">
+    <article class="thread-article">
+      <div class="thread-body">{{ thread.body }}</div>
+      <div class="thread-meta">
+        <span>Початок теми</span>
+        <span>Відповіді: {{ thread.comments.count }}</span>
+      </div>
+    </article>
+
+    <aside class="discussion-sidebar discussion-thread-sidebar">
+      <div class="sidebar-card sidebar-mini">
+        <h2>Швидко</h2>
+        <ul>
+          <li><a href="{% url 'discussion_list' %}">Всі теми</a></li>
+          <li><a href="{% url 'discussion_list' %}?sort=hot">Гарячі</a></li>
+          <li><a href="{% url 'discussion_list' %}?sort=new">Нові</a></li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <section class="letters-section">
+    <div class="letters-header">
+      <h2>Коментарі</h2>
+      <p>Залишай свою думку прямо під темою.</p>
+    </div>
+
+    <div class="discussion-list discussion-comments-list">
+      <div class="comment-card thread-post-card">
+        <h3>Написати відповідь</h3>
+        {% if request.user.is_authenticated %}
+        <form method="post">
+          {% csrf_token %} {{ comment_form.as_p }}
+          <button type="submit">Опублікувати</button>
+        </form>
+        {% else %}
+        <p>Увійдіть, щоб відповісти.</p>
+        {% endif %}
+      </div>
+
+      {% if thread.comments.all %} {% for comment in thread.comments.all %}
+      <article class="comment-card thread-comment-card">
+        <p>{{ comment.text }}</p>
+        <div class="discussion-meta">
+          <span>{{ comment.user.username }}</span>
+          <span>{{ comment.created_at|date:'d.m.Y H:i' }}</span>
+        </div>
+      </article>
+      {% endfor %} {% else %}
+      <div class="comment-card comment-empty">
+        <p>Поки що немає відповідей. Будь першим, хто прокоментує.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

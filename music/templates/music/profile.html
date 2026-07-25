@@ -1,0 +1,256 @@
+﻿﻿{% extends 'music/base.html' %} {% block content %}
+<div class="profile-spotify">
+  <div
+    class="profile-shell"
+    data-profile-theme="{{ user_profile.profile_theme|default:'aurora' }}"
+    style="--accent: {{ user_profile.accent_color|default:'#ff5ca8' }};"
+  >
+    <section class="profile-hero">
+      <div class="profile-avatar-wrap">
+        {% if profile_user.profile.avatar %}
+        <img
+          src="{{ profile_user.profile.avatar.url }}"
+          alt="Avatar"
+          class="profile-img"
+        />
+        {% else %}
+        <div class="profile-img-placeholder">
+          {{ profile_user.username|first|upper }}
+        </div>
+        {% endif %}
+      </div>
+      <div class="profile-info">
+        <p class="type-label">ПРОФІЛЬ</p>
+        <h1 class="user-name">{{ user_profile.display_name_or_username }}</h1>
+        <p class="profile-bio">
+          {% if user_profile.bio and user_profile.bio.strip %} {{
+          user_profile.bio|linebreaksbr }} {% else %} Тут з'явиться коротка
+          біографія, стиль та вподобання. {% endif %}
+        </p>
+        <div class="chip-row">
+          <span class="chip"
+            >📍 {{ user_profile.location|default:"Світанок" }}</span
+          >
+          <span class="chip"
+            >🎧 {{ user_profile.favorite_genre|default:"Синтвейв" }}</span
+          >
+          <span class="chip">🌙 {{ playlists.count }} плейлістів</span>
+        </div>
+        <div class="user-stats">
+          <span>{{ playlists.count }} плейлістів</span> •
+          <span>{{ followers_count|default:"0" }} підписників</span> •
+          <span>{{ following_count|default:"0" }} підписок</span>
+        </div>
+        <div class="profile-actions">
+          {% if user.is_authenticated and user != profile_user %}
+          <a
+            href="{% url 'follow_user' profile_user.username %}"
+            class="button-link"
+          >
+            {% if is_following %}Відписатися{% else %}Підписатися{% endif %}
+          </a>
+          {% endif %} {% if user.is_authenticated and user == profile_user %}
+          <a
+            href="{% url 'profile_edit' %}"
+            class="button-link button-link--ghost"
+            >Налаштувати профіль</a
+          >
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="interaction-card">
+      <h3>Топ треки</h3>
+      <div class="album-track-list">
+        {% for track in top_tracks %}
+        <div class="album-track-item">
+          <p><strong>{{ forloop.counter }}. {{ track.title }}</strong></p>
+          <p class="small">{{ track.artist }}</p>
+        </div>
+        {% empty %}
+        <p>Тут з'являться твої найпопулярніші треки.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="interaction-card">
+      <h3>Підписки</h3>
+      <div class="album-track-list">
+        {% for followed_user in following_list %}
+        <div class="album-track-item">
+          <p><strong>{{ followed_user.user.username }}</strong></p>
+          <a
+            class="auth-link"
+            href="{% url 'profile' %}?user={{ followed_user.user.username }}"
+            >Переглянути профіль</a
+          >
+        </div>
+        {% empty %}
+        <p>Ви ще ні на кого не підписані.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .profile-shell {
+    display: grid;
+    gap: 24px;
+    --theme-primary: #7b5cff;
+    --theme-secondary: #ff5ca8;
+    --theme-glow: rgba(123, 92, 255, 0.3);
+    --hero-start: var(--accent);
+    --hero-end: var(--theme-secondary);
+  }
+
+  .profile-shell[data-profile-theme="aurora"] {
+    --theme-primary: #7b5cff;
+    --theme-secondary: #ff5ca8;
+    --theme-glow: rgba(123, 92, 255, 0.3);
+  }
+
+  .profile-shell[data-profile-theme="sunset"] {
+    --theme-primary: #ff7a59;
+    --theme-secondary: #ff3d7a;
+    --theme-glow: rgba(255, 122, 89, 0.3);
+  }
+
+  .profile-shell[data-profile-theme="midnight"] {
+    --theme-primary: #2f6bff;
+    --theme-secondary: #3dd6ff;
+    --theme-glow: rgba(47, 107, 255, 0.28);
+  }
+
+  .profile-shell[data-profile-theme="violet"] {
+    --theme-primary: #b16cff;
+    --theme-secondary: #7c6bff;
+    --theme-glow: rgba(177, 108, 255, 0.32);
+  }
+
+  .profile-shell[data-profile-theme="ocean"] {
+    --theme-primary: #00a8a8;
+    --theme-secondary: #2f6bff;
+    --theme-glow: rgba(0, 168, 168, 0.3);
+  }
+  .profile-hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px;
+    border-radius: 28px;
+    background: linear-gradient(
+      135deg,
+      var(--hero-start) 0%,
+      var(--hero-end) 100%
+    );
+    background-color: var(--theme-primary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 22px 60px var(--theme-glow);
+  }
+  .profile-img,
+  .profile-img-placeholder {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+  .profile-img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--theme-secondary));
+  }
+  .type-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+  .user-name {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 900;
+    margin: 0;
+    line-height: 1.05;
+    color: #fff;
+  }
+  .profile-bio {
+    margin: 10px 0 12px;
+    max-width: 640px;
+    color: rgba(255, 255, 255, 0.86);
+    line-height: 1.6;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    border: 1px solid
+      color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.14));
+    background: color-mix(
+      in srgb,
+      var(--theme-secondary) 12%,
+      rgba(255, 255, 255, 0.08)
+    );
+    color: #f7e8ff;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .user-stats {
+    margin-top: 8px;
+    font-weight: 600;
+    opacity: 0.95;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .button-link--ghost {
+    background: transparent;
+    border: 1px solid
+      color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.2));
+    color: #fff;
+  }
+  .interaction-card {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.03)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    padding: 20px;
+  }
+  .interaction-card h3 {
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.1));
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    color: color-mix(in srgb, var(--accent) 70%, #ffd5e8);
+  }
+  @media (max-width: 760px) {
+    .profile-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .profile-img,
+    .profile-img-placeholder {
+      width: 140px;
+      height: 140px;
+    }
+  }
+</style>
+{% endblock %}

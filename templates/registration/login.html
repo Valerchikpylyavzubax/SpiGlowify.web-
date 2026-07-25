@@ -1,0 +1,38 @@
+﻿{% extends 'music/base.html' %} {% load socialaccount %} {% block content %}
+<div class="form-card">
+  <h2>Увійти</h2>
+  <p class="intro">
+    Швидкий вхід у Spicetify: електронною поштою або через Google.
+  </p>
+  <form method="post">
+    {% csrf_token %} {{ form.as_p }}
+    <button type="submit">Увійти</button>
+  </form>
+  <div class="oauth-box">
+    <a class="oauth-button popup" href="{% provider_login_url 'google' %}">
+      Продовжити через Google
+    </a>
+  </div>
+  <p class="small">
+    Немає акаунта? <a href="{% url 'register' %}">Зареєструватися</a>
+  </p>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".oauth-button.popup").forEach(function (button) {
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        var url = button.getAttribute("href");
+        var popup = window.open(
+          url,
+          "googleAuth",
+          "width=540,height=680,top=100,left=100,resizable=yes,scrollbars=yes",
+        );
+        if (popup) {
+          popup.focus();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

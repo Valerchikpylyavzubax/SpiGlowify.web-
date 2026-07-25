@@ -1,0 +1,40 @@
+﻿{% extends 'music/base.html' %} {% block content %}
+<section class="section intro">
+  <h2>Альбоми</h2>
+  <p>Перелік альбомів із треками та історіями створення.</p>
+</section>
+
+<section class="grid cards">
+  {% for album in albums %}
+  <article class="card">
+    {% if album.cover %}
+    <div
+      class="cover"
+      style="background-image: url('{{ album.cover.url }}');"
+    ></div>
+    {% else %}
+    <div class="cover"></div>
+    {% endif %}
+    <div class="card-body">
+      <div class="card-topline">
+        <h3>
+          <a href="{% url 'album_detail' album.id %}">{{ album.title }}</a>
+        </h3>
+        <div
+          class="score-ring score-ring--small"
+          style="--score: {{ album.average_score }};"
+        >
+          <div class="score-ring__inner">
+            <strong>{{ album.average_score }}</strong>
+          </div>
+        </div>
+      </div>
+      <p class="meta">Жанри: {{ album.formatted_genres }}</p>
+      <p class="meta">{{ album.tracks.count }} треків</p>
+    </div>
+  </article>
+  {% empty %}
+  <p>Альбомів ще немає.</p>
+  {% endfor %}
+</section>
+{% endblock %}

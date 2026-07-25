@@ -1,0 +1,204 @@
+﻿{% extends 'music/base.html' %} {% block content %}
+<div class="track-page">
+  <section class="track-hero">
+    {% if track.cover %}
+    <div
+      class="track-cover"
+      style="background-image: url('{{ track.cover.url }}');"
+    ></div>
+    {% else %}
+    <div class="track-cover"></div>
+    {% endif %}
+    <div class="track-info">
+      <div class="track-header-row">
+        <div>
+          <h2>{{ track.title }}</h2>
+          <p class="artist">{{ track.artist }}</p>
+          <p class="artist">Жанри: {{ track_genres }}</p>
+        </div>
+        <div class="score-ring" style="--score: {{ track.average_score }};">
+          <div class="score-ring__inner">
+            <strong>{{ track.average_score }}</strong>
+            <span>/100</span>
+          </div>
+        </div>
+      </div>
+
+      <p>{{ track.description }}</p>
+      <p class="story">{{ track.story }}</p>
+
+      {% if track.audio_file %}
+      <div class="custom-audio cassette-player" data-audio-player>
+        <audio id="detailAudio" src="{{ track.audio_file.url }}"></audio>
+        <div class="cassette-body">
+          <div class="cassette-shell" data-cassette-shell>
+            <div class="cassette-label">A · RETRO PINK EDITION</div>
+            <div class="cassette-marquee">
+              <span
+                >{{ track.title }} · {{ track.artist }} · {{ track.title }} · {{
+                track.artist }}</span
+              >
+            </div>
+            <div class="reel reel-left" data-reel-left>
+              <div class="reel-core"></div>
+            </div>
+            <div class="tape-window">
+              <div class="tape-ribbon" data-tape-ribbon></div>
+              <div class="cassette-wave" data-cassette-wave>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i> <i></i
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i> <i></i><i></i
+                ><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <div class="reel reel-right" data-reel-right>
+              <div class="reel-core"></div>
+            </div>
+            <div class="cassette-spec">
+              TYPE II · HI BIAS · {{ track.title|truncatechars:18 }}
+            </div>
+          </div>
+          <div class="cassette-controls">
+            <div class="control-row">
+              <button type="button" class="ghost-btn" data-audio-action="play">
+                PLAY
+              </button>
+            </div>
+            <div class="control-row control-row--time">
+              <span data-audio-current>0:00</span>
+              <div
+                class="progress-line progress-line--interactive"
+                data-audio-seek
+              >
+                <i data-audio-progress></i>
+              </div>
+              <span data-audio-total>0:00</span>
+            </div>
+            <div class="control-row">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.9"
+                data-audio-volume
+              />
+            </div>
+          </div>
+        </div>
+        {% if request.user.is_authenticated %}
+        <form method="post" class="moment-inline-form" data-highlight-form>
+          {% csrf_token %} {{ highlight_form.timestamp }} {{ highlight_form.note
+          }}
+          <button type="submit" name="highlight_submit">Виділити момент</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="interaction-grid">
+    <div class="interaction-card">
+      <h3>Додати коментар</h3>
+      {% if request.user.is_authenticated %}
+      <form method="post" class="comment-custom-form">
+        {% csrf_token %} {{ comment_form.as_p }}
+        <button type="submit" name="comment_submit">Залишити коментар</button>
+      </form>
+      {% else %}
+      <p>Увійдіть, щоб писати коментарі.</p>
+      {% endif %}
+    </div>
+
+    <div class="interaction-card rating-card">
+      <h3>Оцінити трек</h3>
+      {% if request.user.is_authenticated %}
+      <form method="post" class="rating-custom-form">
+        {% csrf_token %}
+        <div class="rating-head rating-circle-shell">
+          <div
+            class="score-ring score-ring--rating"
+            id="ratingRing"
+            role="slider"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="75"
+            tabindex="0"
+            style="--score: 75"
+          >
+            <div class="score-ring__inner">
+              <strong id="ratingValue">75</strong>
+              <span>з 100</span>
+            </div>
+          </div>
+          <div class="rating-copy">
+            <p class="rating-help">
+              Клацай або обертай колесо миші для швидкої оцінки.
+            </p>
+            <p class="rating-hint">
+              Потягни по кільцю або використовуй стрілки клавіатури.
+            </p>
+          </div>
+        </div>
+        <div class="rating-input-hidden">{{ rating_form.score }}</div>
+        <button type="submit" name="rating_submit">Поставити оцінку</button>
+      </form>
+      <div class="playlist-actions">
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="favorite_submit">
+            Додати у вподобані
+          </button>
+        </form>
+        <form method="post" class="playlist-pick-form">
+          {% csrf_token %}
+          <select name="playlist_id" required>
+            <option value="">Оберіть плейліст</option>
+            {% for playlist in user_playlists %}
+            <option value="{{ playlist.id }}">{{ playlist.title }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" name="playlist_submit">
+            Додати в плейліст
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <p>Увійдіть, щоб оцінити.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="note-section">
+    <h3>Виділені моменти</h3>
+    <div class="notes-list">
+      {% for highlight in track.highlights.all %}
+      <div class="note-card">
+        <p class="timestamp">{{ highlight.timestamp }}</p>
+        <p>{{ highlight.note }}</p>
+        <p class="small">
+          {{ highlight.user.username }} · {{ highlight.created_at|date:'d.m.Y
+          H:i' }}
+        </p>
+      </div>
+      {% empty %}
+      <p>Ще не додано моментів.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="comments-section">
+    <h3>Коментарі</h3>
+    {% for comment in track.comments.all %}
+    <div class="comment-card">
+      <p>{{ comment.text }}</p>
+      <p class="small">
+        {{ comment.user.username }} · {{ comment.created_at|date:'d.m.Y H:i' }}
+      </p>
+    </div>
+    {% empty %}
+    <p>Перший коментар може бути твоїм.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'music/base.html' %} {% block content %}
+<section class="studio-shell">
+  <div class="studio-copy">
+    <p class="section-kicker">Плейліст</p>
+    <h2>{% if mode == "edit" %}Редагувати плейліст{% else %}Створити плейліст{% endif %}</h2>
+    <p>
+      Дай добірці назву, короткий опис і одразу додай треки, які мають звучати
+      разом.
+    </p>
+  </div>
+
+  <form method="post" class="studio-form">
+    {% csrf_token %}
+    <div class="form-grid">
+      <label class="field-wide">
+        <span>Назва</span>
+        {{ form.title }}
+      </label>
+      <label class="field-wide">
+        <span>Опис</span>
+        {{ form.description }}
+      </label>
+      <div class="field-block field-wide">
+        <span>Треки</span>
+        <div class="choice-list">{{ form.tracks }}</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="auth-link" href="{% url 'playlist_list' %}">Назад</a>
+      <button type="submit">
+        {% if mode == "edit" %}Зберегти зміни{% else %}Створити плейліст{% endif %}
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

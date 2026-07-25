@@ -1,0 +1,76 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spicetify | Обговорення треків</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'music/css/style.css' %}?v=track-hover-4"
+    />
+  </head>
+  <body>
+    <div class="page-decorations" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="shooting-stars"></div>
+      <div class="broken-lines"></div>
+      <div class="nebula-layer"></div>
+      <div class="grid-glow"></div>
+      <div class="orbs">
+        <span class="orb orb--one"></span>
+        <span class="orb orb--two"></span>
+        <span class="orb orb--three"></span>
+      </div>
+      <div class="floating-dust"></div>
+    </div>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__content">
+          <div class="top-nav">
+            <a class="brand" href="{% url 'home' %}">
+              <span class="brand-copy">
+                <span class="ransom-title" aria-label="Spicetify">
+                  <span>S</span><span>p</span><span>i</span><span>c</span
+                  ><span>e</span><span>t</span><span>i</span><span>f</span
+                  ><span>y</span>
+                </span>
+                <small>ОБГОВОРЕННЯ ТРЕКІВ</small>
+              </span>
+            </a>
+            <nav class="nav-links nav-links--center">
+              <a href="{% url 'home' %}">Огляд треків</a>
+              <a href="{% url 'discussion_list' %}">Rolling Stons</a>
+              <a href="{% url 'playlist_list' %}">Плейлісти</a>
+              {% if request.user.is_authenticated %}
+              <a href="{% url 'track_create' %}">Додати трек</a>
+              {% endif %}
+            </nav>
+            <div class="top-actions">
+              {% if request.user.is_authenticated %}
+              <a class="auth-link" href="{% url 'profile' %}">Профіль</a>
+              <a class="auth-link" href="{% url 'logout' %}">Вийти</a>
+              {% else %}
+              <a class="auth-link" href="{% url 'login' %}">Увійти</a>
+              {% endif %}
+              <button class="theme-toggle" id="themeToggle" type="button">
+                DARK
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="content">{% block content %}{% endblock %}</main>
+      <footer class="footer">
+        <p>Spicetify © 2026 — Насолоджуйся музикою та обговоренням.</p>
+      </footer>
+    </div>
+    <script src="{% static 'music/js/theme.js' %}?v=track-hover-4"></script>
+  </body>
+</html>

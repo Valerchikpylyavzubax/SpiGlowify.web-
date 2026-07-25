@@ -1,0 +1,56 @@
+{% extends 'music/base.html' %} {% block content %}
+<section class="section-head melody-head">
+  <div>
+    <p class="section-kicker">Твоя бібліотека</p>
+    <h2>Плейлісти</h2>
+  </div>
+  <div class="head-actions">
+    <a class="auth-link" href="{% url 'home' %}">Огляд треків</a>
+    <a class="button-link" href="{% url 'playlist_create' %}">Новий плейліст</a>
+  </div>
+</section>
+
+{% if liked_playlist %}
+<section class="playlist-hero-card">
+  <div>
+    <p class="section-kicker">Швидкий доступ</p>
+    <h3>У вподобаних</h3>
+    <p>{{ liked_playlist.tracks.count }} треків збережено для повторного прослуховування.</p>
+  </div>
+  <a class="button-link" href="{% url 'playlist_detail' liked_playlist.id %}">Відкрити</a>
+</section>
+{% endif %}
+
+<section class="playlist-grid">
+  {% for playlist in playlists %}
+  <article class="playlist-card">
+    <div class="playlist-cover-stack">
+      {% for track in playlist.tracks.all|slice:":4" %}
+        {% if track.cover %}
+        <span style="background-image: url('{{ track.cover.url }}');"></span>
+        {% else %}
+        <span></span>
+        {% endif %}
+      {% empty %}
+      <span></span><span></span><span></span><span></span>
+      {% endfor %}
+    </div>
+    <div class="playlist-card-body">
+      <p class="section-kicker">{{ playlist.tracks.count }} треків</p>
+      <h3><a href="{% url 'playlist_detail' playlist.id %}">{{ playlist.title }}</a></h3>
+      <p>{{ playlist.description|default:"Без опису" }}</p>
+      <div class="playlist-card-actions">
+        <a class="auth-link" href="{% url 'playlist_detail' playlist.id %}">Відкрити</a>
+        <a class="auth-link" href="{% url 'playlist_edit' playlist.id %}">Редагувати</a>
+      </div>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <h3>Плейлістів ще немає</h3>
+    <p>Створи перший плейліст і збери свої треки в одну добірку.</p>
+    <a class="button-link" href="{% url 'playlist_create' %}">Створити плейліст</a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

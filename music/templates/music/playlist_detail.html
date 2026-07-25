@@ -1,0 +1,113 @@
+{% extends 'music/base.html' %} {% block content %}
+<div class="playlist-page">
+  <section class="playlist-command">
+    <div class="playlist-command-art">
+      <div class="playlist-vinyl">
+        <span>{{ playlist.tracks.count }}</span>
+      </div>
+      <div class="playlist-cover-strip">
+        {% for track in playlist.tracks.all|slice:":4" %}
+          {% if track.cover %}
+          <i style="background-image: url('{{ track.cover.url }}');"></i>
+          {% else %}
+          <i></i>
+          {% endif %}
+        {% empty %}
+        <i></i><i></i><i></i><i></i>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="playlist-command-copy">
+      <p class="section-kicker">{% if playlist.is_favorites %}Вподобані{% else %}Плейліст{% endif %}</p>
+      <h2>{{ playlist.title }}</h2>
+      <p>{{ playlist.description|default:"Без опису" }}</p>
+      <div class="playlist-metrics">
+        <span><strong>{{ playlist.tracks.count }}</strong> треків</span>
+        <span><strong>{{ playlist.created_at|date:'d.m.Y' }}</strong> створено</span>
+        <span><strong>{{ playlist.user.username }}</strong> автор</span>
+      </div>
+      <div class="playlist-command-actions">
+        <a class="auth-link" href="{% url 'playlist_list' %}">Усі плейлісти</a>
+        {% if not playlist.is_favorites %}
+        <a class="auth-link" href="{% url 'playlist_edit' playlist.id %}">Редагувати</a>
+        <form method="post" action="{% url 'playlist_delete' playlist.id %}">
+          {% csrf_token %}
+          <button class="danger-btn" type="submit">Видалити</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="playlist-workspace playlist-workspace--clear">
+    <div class="playlist-main-panel playlist-main-panel--clear">
+      <div class="panel-head">
+        <div>
+          <p class="section-kicker">Треклист</p>
+          <h3>Треки плейліста</h3>
+        </div>
+        <span>{{ playlist.tracks.count }}</span>
+      </div>
+      <div class="playlist-track-list playlist-track-list--clear">
+        {% for track in playlist.tracks.all %}
+        <article class="playlist-track-row">
+          <span class="playlist-track-index">{{ forloop.counter }}</span>
+          {% if track.cover %}
+          <a class="mini-cover" href="{% url 'track_detail' track.id %}" style="background-image: url('{{ track.cover.url }}');"></a>
+          {% else %}
+          <a class="mini-cover" href="{% url 'track_detail' track.id %}"></a>
+          {% endif %}
+          <div class="playlist-track-copy">
+            <h4><a href="{% url 'track_detail' track.id %}">{{ track.title }}</a></h4>
+            <p>{{ track.artist }}</p>
+          </div>
+          <div class="genre-pills genre-pills--compact playlist-track-genres">
+            {% for genre in track.genres.all %}
+            <span>{{ genre.name }}</span>
+            {% empty %}
+            <span>не вказано</span>
+            {% endfor %}
+          </div>
+          {% if not playlist.is_favorites %}
+          <form method="post" class="playlist-track-action">
+            {% csrf_token %}
+            <input type="hidden" name="track_id" value="{{ track.id }}" />
+            <button class="ghost-btn danger-btn" type="submit" name="remove_track_submit">Прибрати</button>
+          </form>
+          {% endif %}
+        </article>
+        {% empty %}
+        <div class="empty-state">
+          <h3>Тут ще немає треків</h3>
+          <p>Додай треки з панелі праворуч або створи новий трек.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if not playlist.is_favorites %}
+    <aside class="playlist-side-panel playlist-side-panel--clear">
+      <div class="panel-head">
+        <div>
+          <p class="section-kicker">Швидке додавання</p>
+          <h3>Додати трек</h3>
+        </div>
+        <a class="auth-link" href="{% url 'track_create' %}">Новий</a>
+      </div>
+      <div class="quick-add-list quick-add-list--clear">
+        {% for track in available_tracks %}
+        <form method="post" class="quick-add-item quick-add-item--clear">
+          {% csrf_token %}
+          <input type="hidden" name="track_id" value="{{ track.id }}" />
+          <span>{{ track.title }} <small>{{ track.artist }}</small></span>
+          <button type="submit" name="add_track_submit">Додати</button>
+        </form>
+        {% empty %}
+        <p>Усі доступні треки вже в цьому плейлісті.</p>
+        {% endfor %}
+      </div>
+    </aside>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

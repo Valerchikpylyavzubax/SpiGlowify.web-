@@ -1,0 +1,329 @@
+{% extends 'music/base.html' %}
+{% block content %}
+{% with now_track=tracks|first %}
+  <div class="now-playing-card">
+    {% if now_track %} {% if now_track.cover %}
+    <div
+      class="np-cover"
+      id="nowPlayingCover"
+      style="background-image: url('{{ now_track.cover.url }}');"
+    ></div>
+    {% else %}
+    <div class="np-cover" id="nowPlayingCover"></div>
+    {% endif %}
+    <div class="np-copy">
+      <p class="np-label">Зараз програється</p>
+      <h2 id="nowPlayingTitle">{{ now_track.title }}</h2>
+      <p class="np-artist" id="nowPlayingArtist">{{ now_track.artist }}</p>
+      <a
+        class="button-link"
+        id="nowPlayingLink"
+        href="{% url 'track_detail' now_track.id %}"
+        >До треку</a
+      >
+    </div>
+    {% else %}
+    <p>Додайте треки для запуску музичного трекера.</p>
+    {% endif %}
+  </div>
+
+  <div class="tracker-card">
+    {% if now_track %}
+    <audio
+      id="homeAudio"
+      src="{{ now_track.audio_file.url }}"
+      preload="metadata"
+    ></audio>
+    <div class="tracker-main" id="trackerMain">
+      <div class="tracker-song" id="trackerSong" data-index="0">
+        {% if now_track.cover %}
+        <div
+          class="tracker-cover"
+          id="trackerCover"
+          style="background-image: url('{{ now_track.cover.url }}');"
+        ></div>
+        {% else %}
+        <div class="tracker-cover" id="trackerCover"></div>
+        {% endif %}
+        <div>
+          <h3 id="trackerTitle">{{ now_track.title }}</h3>
+          <p id="trackerArtist">{{ now_track.artist }}</p>
+          <span class="tracker-tag" id="trackerGenre">
+            {% with g=now_track.genres.first %}
+              {% if g %}
+                {{ g.name|upper }}
+              {% else %}
+                NO GENRE
+              {% endif %}
+            {% endwith %}
+          </span>
+        </div>
+      </div>
+      <div class="tracker-controls">
+        <button type="button" class="ghost-btn" id="prevTrack">PREV</button>
+        <button type="button" class="play-btn" id="playPause">PLAY</button>
+        <button type="button" class="ghost-btn" id="nextTrack">NEXT</button>
+      </div>
+      <div class="tracker-mode">
+        <button type="button" class="mode-btn mode-btn--active" id="modeMusic">
+          Музика
+        </button>
+        <button type="button" class="mode-btn" id="modeSynth">Синтез</button>
+      </div>
+    </div>
+    <div class="tracker-progress">
+      <span id="timeCurrent">0:00</span>
+      <div class="progress-line"><i id="progressFill"></i></div>
+      <span id="timeTotal">0:00</span>
+    </div>
+    <script id="trackData" type="application/json">
+      [
+            {% for track in tracks %}
+              {
+                "id": "{{ track.id }}",
+                "url": "{% url 'track_detail' track.id %}",
+                "title": "{{ track.title|escapejs }}",
+                "artist": "{{ track.artist|escapejs }}",
+                "audio": "{{ track.audio_file.url|escapejs }}",
+                "cover": "{% if track.cover %}{{ track.cover.url|escapejs }}{% endif %}",
+                "genre": "{% with g=track.genres.first %}{% if g %}{{ g.name|escapejs }}{% else %}No genre{% endif %}{% endwith %}"
+              }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+          ]
+    </script>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}
+
+<form class="filter-bar" method="get">
+  <input
+    class="search-pill"
+    type="text"
+    name="q"
+    value="{{ search_query }}"
+    placeholder="Шукай трек, артиста або стиль..."
+  />
+  <input type="hidden" name="genre" value="{{ selected_genre }}" />
+  <div class="chips">
+    <a
+      class="chip {% if not selected_genre %}chip--active{% endif %}"
+      href="?q={{ search_query|urlencode }}&sort={{ selected_sort|urlencode }}"
+      >Всі</a
+    >
+    {% for genre in genres|slice:":8" %}
+    <a
+      class="chip {% if selected_genre == genre.name %}chip--active{% endif %}"
+      href="?q={{ search_query|urlencode }}&genre={{ genre.name|urlencode }}&sort={{ selected_sort|urlencode }}"
+      >{{ genre.name }}</a
+    >
+    {% endfor %}
+  </div>
+  <div class="sort-wrap">
+    <select class="sort-pill" name="sort" onchange="this.form.submit()">
+      <option value="rating" {% if selected_sort == "rating" %}selected{% endif %}>
+        Сортувати: За оцінкою
+      </option>
+      <option value="new" {% if selected_sort == "new" %}selected{% endif %}>
+        Сортувати: Новіші спочатку
+      </option>
+    </select>
+  </div>
+</form>
+
+<section class="section-head melody-head">
+  <div>
+    <p class="section-kicker">Добірка треків</p>
+    <h2>Скарбниця Мелодій</h2>
+  </div>
+  <div class="head-actions">
+    <a class="auth-link" href="{% url 'album_list' %}">Альбоми</a>
+    <a class="auth-link" href="{% url 'playlist_list' %}">Плейлісти</a>
+    <a class="button-link" href="{% url 'track_create' %}"
+      >Додати свій трек</a
+    >
+  </div>
+</section>
+
+<section class="grid cards track-list">
+  {% for track in tracks %}
+  <article class="card track-row" data-track-index="{{ forloop.counter0 }}">
+    <div class="track-card-glow"></div>
+    <div class="track-disc-wrap">
+      <div class="track-disc" title="Відтворити {{ track.title }}">
+        {% if track.cover %}
+        <div
+          class="track-disc-label"
+          style="background-image: url('{{ track.cover.url }}');"
+        ></div>
+        {% else %}
+        <div class="track-disc-label"></div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body track-row-body">
+      <div class="track-row-top">
+        <span class="track-number">#{{ forloop.counter }}</span>
+        <span class="track-author">{{ track.author.username }}</span>
+      </div>
+      <h3><a href="{% url 'track_detail' track.id %}">{{ track.title }}</a></h3>
+      <p class="track-artist">{{ track.artist }}</p>
+      <div class="genre-pills" aria-label="Жанри треку">
+        {% for genre in track.genres.all %}
+          <span>{{ genre.name }}</span>
+        {% empty %}
+          <span>не вказано</span>
+        {% endfor %}
+      </div>
+      <div class="track-rating" style="--score: {{ track.avg_score }};">
+        <span>Рейтинг</span>
+        <strong>{{ track.avg_score }}</strong>
+        <i></i>
+      </div>
+      {% if request.user.is_authenticated %}
+      <div class="track-row-actions">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="track_id" value="{{ track.id }}" />
+          <button type="submit" name="favorite_home_submit">У вподобані</button>
+        </form>
+        <form method="post" class="playlist-pick-form">
+          {% csrf_token %}
+          <input type="hidden" name="track_id" value="{{ track.id }}" />
+          <select name="playlist_id" required>
+            <option value="">Плейліст</option>
+            {% for playlist in user_playlists %}
+            <option value="{{ playlist.id }}">{{ playlist.title }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" name="playlist_home_submit">Додати</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <p>Поки що немає треків. Додайте перший!</p>
+  {% endfor %}
+</section>
+
+{% if request.user.is_superuser %}
+<section class="admin-panel">
+  <h3>Панель суперюзера</h3>
+  <div class="admin-grid">
+    <div class="admin-table-wrap">
+      <h4>Останні треки</h4>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Трек</th>
+            <th>Артист</th>
+            <th>Жанри</th>
+            <th>Оцінка</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for track in tracks %}
+          <tr>
+            <td>
+              <a href="{% url 'track_detail' track.id %}">{{ track.title }}</a>
+            </td>
+            <td>{{ track.artist }}</td>
+            <td>
+              {% for genre in track.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}
+            </td>
+            <td>{{ track.avg_score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-table-wrap">
+      <h4>Останні альбоми</h4>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Жанри</th>
+            <th>Треків</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for album in albums %}
+          <tr>
+            <td>{{ album.title }}</td>
+            <td>
+              {% for genre in album.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}
+            </td>
+            <td>{{ album.tracks.count }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3">Альбоми відсутні</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-table-wrap">
+      <h4>Додати жанр</h4>
+      <form method="post">
+        {% csrf_token %} {{ genre_form.as_p }}
+        <button type="submit" name="genre_submit">Додати жанр</button>
+      </form>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Жанр</th>
+            <th>Альбомів</th>
+            <th>Треків</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for genre in genres %}
+          <tr>
+            <td>{{ genre.name }}</td>
+            <td>{{ genre.albums.count }}</td>
+            <td>{{ genre.tracks.count }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3">Жанри відсутні</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-table-wrap admin-table-wrap--full">
+      <h4>Останні коментарі</h4>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Трек</th>
+            <th>Користувач</th>
+            <th>Коментар</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comment in latest_comments %}
+          <tr>
+            <td>{{ comment.track.title }}</td>
+            <td>{{ comment.user.username }}</td>
+            <td>{{ comment.text|truncatechars:90 }}</td>
+            <td>{{ comment.created_at|date:'d.m.Y H:i' }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4">Коментарі відсутні</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %} {% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'music/base.html' %} {% block content %}
+<section class="studio-shell">
+  <div class="studio-copy">
+    <p class="section-kicker">Нова публікація</p>
+    <h2>Додати трек</h2>
+    <p>
+      Завантаж аудіо, обкладинку, жанри й коротку історію, щоб трек одразу
+      виглядав як повноцінний реліз.
+    </p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="studio-form">
+    {% csrf_token %}
+    <div class="form-grid">
+      <label>
+        <span>Назва</span>
+        {{ form.title }}
+      </label>
+      <label>
+        <span>Виконавець</span>
+        {{ form.artist }}
+      </label>
+      <label>
+        <span>Аудіофайл</span>
+        {{ form.audio_file }}
+      </label>
+      <label>
+        <span>Обкладинка</span>
+        {{ form.cover }}
+      </label>
+      <label>
+        <span>Альбом</span>
+        {{ form.album }}
+      </label>
+      <div class="field-block">
+        <span>Жанри</span>
+        <div class="choice-cloud">{{ form.genres }}</div>
+      </div>
+      <label class="field-wide">
+        <span>Опис</span>
+        {{ form.description }}
+      </label>
+      <label class="field-wide">
+        <span>Історія треку</span>
+        {{ form.story }}
+      </label>
+    </div>
+    <div class="form-actions">
+      <a class="auth-link" href="{% url 'home' %}">Скасувати</a>
+      <button type="submit">Опублікувати трек</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

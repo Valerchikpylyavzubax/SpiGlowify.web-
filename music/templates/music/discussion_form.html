@@ -1,0 +1,30 @@
+{% extends 'music/base.html' %} {% block content %}
+<div class="discussion-shell discussion-create-page">
+  <section class="discussion-hero">
+    <div class="discussion-hero-copy">
+      <p class="section-kicker">НОВА ТЕМА</p>
+      <h1>Нова Rolling Stons тема</h1>
+      <p>Запусти свій thread і почни обговорення у форматі газети.</p>
+    </div>
+  </section>
+
+  <section class="discussion-grid discussion-create-grid">
+    <div class="form-card discussion-form-card">
+      <h2>Створити тему</h2>
+      <form method="post">
+        {% csrf_token %} {{ form.as_p }}
+        <button type="submit">Опублікувати тему</button>
+      </form>
+    </div>
+    <aside class="discussion-sidebar">
+      <div class="form-card">
+        <h2>Порада</h2>
+        <p>
+          Пиши заголовок, який викликає інтерес, та деталі, що провокують
+          дискусію.
+        </p>
+      </div>
+    </aside>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+﻿{% extends 'music/base.html' %} {% block content %}
+<section class="album-page">
+  <div class="album-hero">
+    <div
+      class="album-cover track-cover"
+      style="{% if album.cover %}background-image: url('{{ album.cover.url }}');{% endif %}"
+    ></div>
+    <div class="album-meta">
+      <span class="album-label">Альбом</span>
+      <h1>{{ album.title }}</h1>
+      <p class="album-genres">Жанри: {{ album.formatted_genres }}</p>
+      <p class="album-description">{{ album.description }}</p>
+      <div class="album-stats">
+        <div class="album-stat">
+          <span>Треків</span>
+          <strong>{{ album.tracks.count }}</strong>
+        </div>
+        <div class="album-stat album-score-box">
+          <span>Рейтинг</span>
+          <div
+            class="score-ring score-ring--medium"
+            style="--score: {{ album.average_score }};"
+          >
+            <div class="score-ring__inner">
+              <strong>{{ album.average_score }}</strong>
+              <span>/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="album-tracks-section interaction-card">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Треки альбому</span>
+        <h2>Список композицій</h2>
+      </div>
+    </div>
+    <div class="album-track-list">
+      {% for track in album.tracks.all %}
+      <div class="album-track-item">
+        <div class="album-track-left">
+          <span class="album-track-index">{{ forloop.counter }}</span>
+          <div>
+            <strong
+              ><a href="{% url 'track_detail' track.id %}"
+                >{{ track.title }}</a
+              ></strong
+            >
+            <p class="small">{{ track.artist }}</p>
+            <p class="track-score">Рейтинг: {{ track.average_score }} / 100</p>
+          </div>
+        </div>
+        <audio controls class="player player--inline">
+          <source src="{{ track.audio_file.url }}" type="audio/mpeg" />
+        </audio>
+      </div>
+      {% empty %}
+      <p>У цьому альбомі ще немає треків.</p>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

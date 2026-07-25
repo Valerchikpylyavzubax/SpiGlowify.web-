@@ -1,0 +1,115 @@
+{% extends 'music/base.html' %} {% block content %}
+<div class="discussion-shell discussion-paper">
+  <section class="discussion-masthead">
+    <h1>Обговорення</h1>
+    <p class="masthead-lead">
+      Теми та відповіді в поточному потоці. Знайди щось цікаве або почни свою
+      тему.
+    </p>
+  </section>
+
+  <section class="discussion-grid discussion-frontpage">
+    <main class="discussion-main">
+      <div class="discussion-toolbar">
+        <form method="get" class="discussion-search">
+          <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Пошук тем або ключових слів..."
+          />
+          <button type="submit">Шукати</button>
+        </form>
+
+        <div class="discussion-sort">
+          <a
+            class="sort-pill {% if selected_sort == 'hot' %}active{% endif %}"
+            href="?sort=hot{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            >Гарячі</a
+          >
+          <a
+            class="sort-pill {% if selected_sort == 'active' %}active{% endif %}"
+            href="?sort=active{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            >Активні</a
+          >
+          <a
+            class="sort-pill {% if selected_sort == 'new' %}active{% endif %}"
+            href="?sort=new{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+            >Нові</a
+          >
+        </div>
+      </div>
+
+      <div class="discussion-list">
+        {% if threads %} {% for thread in threads %}
+        <article class="discussion-card">
+          <div class="discussion-card-meta">
+            <span class="discussion-tag"
+              >#{% if thread.comment_count > 0 %}{{ thread.comment_count }}{%
+              else %}нове{% endif %}</span
+            >
+            <span class="discussion-date"
+              >{{ thread.created_at|date:'d.m.Y' }}</span
+            >
+          </div>
+
+          <h2 class="discussion-card-title">
+            <a href="{% url 'discussion_detail' thread.id %}"
+              >{{ thread.title }}</a
+            >
+          </h2>
+
+          <p class="discussion-card-excerpt">
+            {{ thread.body|truncatechars:220 }}
+          </p>
+
+          <div class="discussion-meta discussion-card-bottom">
+            <span>Автор: {{ thread.author.username }}</span>
+            <span>{{ thread.comment_count }} ком.</span>
+          </div>
+        </article>
+        {% endfor %} {% else %}
+        <div class="discussion-empty">
+          <p>
+            Поки що немає активних обговорень. Стань першим, хто почне тему.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </main>
+
+    <aside class="discussion-sidebar">
+      <div class="sidebar-card sidebar-mini">
+        <h2>Швидкий доступ</h2>
+        <ul>
+          <li>
+            <a
+              href="?sort=hot{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              >Гарячі</a
+            >
+          </li>
+          <li>
+            <a
+              href="?sort=active{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              >Активні</a
+            >
+          </li>
+          <li>
+            <a
+              href="?sort=new{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              >Нові</a
+            >
+          </li>
+        </ul>
+      </div>
+      {% if request.user.is_authenticated %}
+      <div class="sidebar-card sidebar-action">
+        <a class="button-link" href="{% url 'discussion_create' %}"
+          >Створити тему</a
+        >
+      </div>
+      {% endif %}
+    </aside>
+  </section>
+</div>
+{% endblock %}
